@@ -1,10 +1,10 @@
 {
   "collection": "EcoPartnerHub — Auth & Role Management",
-  "totalRequests": 28,
+  "totalRequests": 62,
   "requestsFailed": 0,
-  "totalTests": 69,
-  "testsPassed": 69,
+  "totalTests": 131,
+  "testsPassed": 131,
   "testsFailed": 0,
-  "totalTimeMs": 54689,
+  "totalTimeMs": 126357,
   "failures": []
 }

@@ -51,7 +51,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"ecocustomer_{{$timestamp}}@example.com\",\n  \"password\": \"SecureCustomer@2026!\",\n  \"phone\": \"+9191000{{$randomInt}}\",\n  \"fullName\": \"Test Customer User\",\n  \"businessName\": \"EcoRetail Solutions\",\n  \"businessType\": \"E-commerce Retailer\",\n  \"city\": \"Bengaluru\",\n  \"marketplacePresence\": [\"Amazon India\", \"Flipkart\"]\n}"
+							"raw": "{\n  \"email\": \"{{regCustomerEmailPrefix}}_{{$timestamp}}_{{$randomInt}}@{{testEmailDomain}}\",\n  \"password\": \"{{regCustomerPassword}}\",\n  \"phone\": \"+9191000{{$randomInt}}\",\n  \"fullName\": \"Test Customer User\",\n  \"businessName\": \"EcoRetail Solutions\",\n  \"businessType\": \"E-commerce Retailer\",\n  \"city\": \"Bengaluru\",\n  \"marketplacePresence\": [\"Amazon India\", \"Flipkart\"]\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/register/customer",
@@ -102,7 +102,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"ecoprovider_{{$timestamp}}@example.com\",\n  \"password\": \"SecureProvider@2026!\",\n  \"phone\": \"+9192000{{$randomInt}}\",\n  \"legalName\": \"Green Logistics Pvt Ltd\",\n  \"displayName\": \"GreenLogix Expedited\",\n  \"entityType\": \"PRIVATE_LIMITED\",\n  \"operatingLocations\": [\"Mumbai\", \"Pune\", \"Ahmedabad\"],\n  \"website\": \"https://greenlogix.example.com\",\n  \"bio\": \"Eco-friendly fulfillment and carbon-neutral last-mile delivery services.\"\n}"
+							"raw": "{\n  \"email\": \"{{regProviderEmailPrefix}}_{{$timestamp}}_{{$randomInt}}@{{testEmailDomain}}\",\n  \"password\": \"{{regProviderPassword}}\",\n  \"phone\": \"+9192000{{$randomInt}}\",\n  \"legalName\": \"Green Logistics Pvt Ltd\",\n  \"displayName\": \"GreenLogix Expedited\",\n  \"entityType\": \"PRIVATE_LIMITED\",\n  \"operatingLocations\": [\"Mumbai\", \"Pune\", \"Ahmedabad\"],\n  \"website\": \"https://greenlogix.example.com\",\n  \"bio\": \"Eco-friendly fulfillment and carbon-neutral last-mile delivery services.\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/register/provider",
@@ -147,7 +147,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"customer@ecopartnerhub.com\",\n  \"password\": \"Customer@2026\",\n  \"fullName\": \"Duplicate User\"\n}"
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{customer1Password}}\",\n  \"fullName\": \"Duplicate User\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/register/customer",
@@ -198,7 +198,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"customer@ecopartnerhub.com\",\n  \"password\": \"Customer@2026\"\n}"
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{customer1Password}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -244,7 +244,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"provider@ecopartnerhub.com\",\n  \"password\": \"Provider@2026\"\n}"
+							"raw": "{\n  \"email\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -290,7 +290,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"admin@ecopartnerhub.com\",\n  \"password\": \"AdminUser@2026\"\n}"
+							"raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -336,7 +336,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"superadmin@ecopartnerhub.com\",\n  \"password\": \"SuperAdmin@2026\"\n}"
+							"raw": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"{{superAdminPassword}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -376,7 +376,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"customer@ecopartnerhub.com\",\n  \"password\": \"WrongPassword123!\"\n}"
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{invalidPassword}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -804,12 +804,54 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"currentPassword\": \"Customer@2026\",\n  \"newPassword\": \"NewCustomer@2026!\"\n}"
+							"raw": "{\n  \"currentPassword\": \"{{customer1Password}}\",\n  \"newPassword\": \"{{customerNewPassword}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/user/change-password",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "user", "change-password"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify Login With New Password [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Valid authentication token returned', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.token).to.be.a('string').and.not.be.empty;",
+									"    pm.environment.set('customerToken', jsonData.token);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{customerNewPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
 						}
 					},
 					"response": []
@@ -853,7 +895,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"ops_admin_{{$timestamp}}@ecopartnerhub.com\",\n  \"password\": \"OpsAdmin@2026!\",\n  \"phone\": \"+9197000{{$randomInt}}\"\n}"
+							"raw": "{\n  \"email\": \"{{newAdminEmailPrefix}}_{{$timestamp}}_{{$randomInt}}@{{testEmailDomain}}\",\n  \"password\": \"{{newAdminPassword}}\",\n  \"phone\": \"+9197000{{$randomInt}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/super-admin/admins",
@@ -1036,7 +1078,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"customer@ecopartnerhub.com\"\n}"
+							"raw": "{\n  \"email\": \"{{customer1Email}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/forgot-password",
@@ -1076,7 +1118,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"Customer@2026\"\n}"
+							"raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"newPassword\": \"{{customer1Password}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/reset-password",
@@ -1092,7 +1134,7 @@
 			"name": "7. Session Lifecycle",
 			"item": [
 				{
-					"name": "Re-login After Password Change [200]",
+					"name": "Re-login After Password Reset [200]",
 					"event": [
 						{
 							"listen": "test",
@@ -1122,7 +1164,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"customer@ecopartnerhub.com\",\n  \"password\": \"Customer@2026\"\n}"
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{customer1Password}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/api/auth/login",
@@ -1200,6 +1242,1092 @@
 							"raw": "{{baseUrl}}/api/user/me",
 							"host": ["{{baseUrl}}"],
 							"path": ["api", "user", "me"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "8. Customer Profile, Dashboard & History",
+			"item": [
+				{
+					"name": "Login - Customer 1 (Task 1 Session Setup) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Customer 1 token saved', function () { pm.expect(jsonData.token).to.be.a('string'); });",
+									"if (jsonData.token) { pm.environment.set('customerToken', jsonData.token); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"{{customer1Password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Profile [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Returns customer profile', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.profile.role).to.eql('CUSTOMER');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/customer/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "customer", "profile"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Customer Profile [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Profile updated successfully', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.customerProfile.city).to.eql('Mumbai');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"businessName\": \"EcoRetail D2C Pvt Ltd\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"marketplacePresence\": [\"Amazon\", \"Flipkart\", \"Blinkit\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/customer/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "customer", "profile"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Dashboard [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Dashboard contains aggregated metrics', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.dashboard).to.have.property('metrics');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/customer/dashboard",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "customer", "dashboard"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Enquiry History [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Enquiry history is paginated', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.enquiries).to.be.an('array');",
+									"    pm.expect(jsonData.pagination).to.have.property('page');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/customer/enquiries/history?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "customer", "enquiries", "history"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Customer Orders / Project History [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Orders array returned', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.orders).to.be.an('array');",
+									"    pm.expect(jsonData.pagination).to.have.property('total');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/customer/orders?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "customer", "orders"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "9. Customer Enquiries Lifecycle",
+			"item": [
+				{
+					"name": "Login - Customer 2 (For Isolation Test) [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Customer 2 token saved', function () { pm.expect(jsonData.token).to.be.a('string'); });",
+									"if (jsonData.token) { pm.environment.set('customer2Token', jsonData.token); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer2Email}}\",\n  \"password\": \"{{customer2Password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Enquiry - Missing Required Fields [400]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('Returns validation error', function () { pm.expect(pm.response.json().success).to.eql(false); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"serviceCategory\": \"ACCOUNT_MANAGEMENT\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Enquiry [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Enquiry starts in OPEN status', function () {",
+									"    pm.expect(jsonData.enquiry.status).to.eql('OPEN');",
+									"});",
+									"if (jsonData.enquiry && jsonData.enquiry.id) {",
+									"    pm.environment.set('enquiryId', jsonData.enquiry.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Amazon Account Management & PPC Growth\",\n  \"serviceCategory\": \"ACCOUNT_MANAGEMENT\",\n  \"description\": \"Looking for an agency to optimize sponsored ads and catalog health.\",\n  \"targetMarketplaces\": [\"Amazon\"],\n  \"budgetMin\": 35000,\n  \"budgetMax\": 75000,\n  \"currency\": \"INR\",\n  \"timeline\": \"IMMEDIATE\",\n  \"location\": \"PAN_INDIA\",\n  \"minProviderLevel\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Customer Own Enquiries [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Returns paginated list', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.enquiries).to.be.an('array');",
+									"    pm.expect(jsonData.pagination.page).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Own Enquiry Details [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Returns enquiry details', function () {",
+									"    pm.expect(pm.response.json().enquiry.id).to.eql(pm.environment.get('enquiryId'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries/{{enquiryId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries", "{{enquiryId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Access Another Customer Enquiry [403]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403', function () { pm.response.to.have.status(403); });",
+									"pm.test('Access denied', function () { pm.expect(pm.response.json().success).to.eql(false); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries/{{enquiryId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries", "{{enquiryId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Enquiry Where Editable [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Budget updated', function () { pm.expect(pm.response.json().enquiry.budgetMax).to.eql(80000); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"budgetMax\": 80000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries/{{enquiryId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries", "{{enquiryId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Enquiry Status History [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Status history array returned', function () {",
+									"    pm.expect(pm.response.json().history).to.be.an('array');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries/{{enquiryId}}/history",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries", "{{enquiryId}}", "history"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Disposable Enquiry for Cancellation [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"if (jsonData.enquiry && jsonData.enquiry.id) {",
+									"    pm.environment.set('disposableEnquiryId', jsonData.enquiry.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Disposable Enquiry For Cancel Test\",\n  \"serviceCategory\": \"CATALOGING\",\n  \"description\": \"Created strictly for validating customer cancellation flow.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Disposable Enquiry [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Enquiry cancelled', function () { pm.expect(pm.response.json().enquiry.status).to.eql('CANCELLED'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Scope postponed by customer\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries/{{disposableEnquiryId}}/cancel",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries", "{{disposableEnquiryId}}", "cancel"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "10. Provider Leads & Responses",
+			"item": [
+				{
+					"name": "Login - Eligible Verified Provider [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Eligible provider token saved', function () { pm.expect(jsonData.token).to.be.a('string'); });",
+									"if (jsonData.token) { pm.environment.set('eligibleProviderToken', jsonData.token); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{eligibleProviderEmail}}\",\n  \"password\": \"{{eligibleProviderPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Unauthorized / Unverified Provider [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Unauthorized provider token saved', function () { pm.expect(jsonData.token).to.be.a('string'); });",
+									"if (jsonData.token) { pm.environment.set('unauthorizedProviderToken', jsonData.token); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{unauthorizedProviderEmail}}\",\n  \"password\": \"{{unauthorizedProviderPassword}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eligible Provider Lists Leads [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Leads returned without customerId', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.leads).to.be.an('array');",
+									"    if (jsonData.leads.length > 0) {",
+									"        pm.expect(jsonData.leads[0]).to.not.have.property('customerId');",
+									"    }",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/leads?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "leads"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unverified Provider Blocked From Leads [403]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 403', function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{unauthorizedProviderToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/leads",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "leads"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eligible Provider Views Lead Details [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Lead does not leak customerId', function () {",
+									"    pm.expect(pm.response.json().lead).to.not.have.property('customerId');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/leads/{{enquiryId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "leads", "{{enquiryId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Submit Provider Response [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Response starts as SUBMITTED', function () { pm.expect(jsonData.response.status).to.eql('SUBMITTED'); });",
+									"if (jsonData.response && jsonData.response.id) {",
+									"    pm.environment.set('providerResponseId', jsonData.response.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enquiryId\": \"{{enquiryId}}\",\n  \"message\": \"Certified Amazon partner agency ready to manage PPC and catalog optimization.\",\n  \"proposedBudget\": 60000,\n  \"estimatedDuration\": \"30 days\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/responses",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "responses"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Duplicate Provider Response Rejected [409]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 409', function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enquiryId\": \"{{enquiryId}}\",\n  \"message\": \"Duplicate pitch submission\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/responses",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "responses"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Provider Response [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Proposed budget updated', function () { pm.expect(pm.response.json().response.proposedBudget).to.eql(55000); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"proposedBudget\": 55000,\n  \"message\": \"Updated pitch with introductory pilot pricing.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/provider/responses/{{providerResponseId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "provider", "responses", "{{providerResponseId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "11. Quotations Lifecycle",
+			"item": [
+				{
+					"name": "Create Quotation [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Quotation created in SENT status', function () { pm.expect(jsonData.quotation.status).to.eql('SENT'); });",
+									"if (jsonData.quotation && jsonData.quotation.id) {",
+									"    pm.environment.set('quotationId', jsonData.quotation.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enquiryId\": \"{{enquiryId}}\",\n  \"title\": \"Amazon Account Growth Proposal\",\n  \"scopeOfWork\": \"Catalog audit, A+ content refresh, and monthly PPC optimization.\",\n  \"items\": [\n    { \"title\": \"PPC Management\", \"quantity\": 1, \"unitPrice\": 35000 },\n    { \"title\": \"A+ Content Optimization\", \"quantity\": 1, \"unitPrice\": 20000 }\n  ],\n  \"taxRate\": 18,\n  \"currency\": \"INR\",\n  \"paymentTerms\": \"50% advance, 50% on delivery\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Lists Quotations [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Returns customer quotations array', function () { pm.expect(pm.response.json().quotations).to.be.an('array'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations?page=1&limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Gets Quotation Details [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Quotation ID matches', function () { pm.expect(pm.response.json().quotation.id).to.eql(pm.environment.get('quotationId')); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations/{{quotationId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations", "{{quotationId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Provider Updates Quotation Before Acceptance [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Discount applied', function () { pm.expect(pm.response.json().quotation.discountAmount).to.eql(5000); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"discountAmount\": 5000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations/{{quotationId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations", "{{quotationId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Accepts Quotation [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"var jsonData = pm.response.json();",
+									"pm.test('Quotation accepted and ProjectOrder created', function () {",
+									"    pm.expect(jsonData.quotation.status).to.eql('ACCEPTED');",
+									"    pm.expect(jsonData.projectOrder).to.have.property('orderNumber');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations/{{quotationId}}/accept",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations", "{{quotationId}}", "accept"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Quotation After Acceptance Blocked [400]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Blocked edit\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations/{{quotationId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations", "{{quotationId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Separate Enquiry for Rejection Flow [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"if (jsonData.enquiry && jsonData.enquiry.id) {",
+									"    pm.environment.set('rejectionEnquiryId', jsonData.enquiry.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Separate Enquiry for Rejection Verification\",\n  \"serviceCategory\": \"ACCOUNT_MANAGEMENT\",\n  \"description\": \"Dedicated enquiry to test quotation rejection cleanly.\",\n  \"budgetMin\": 20000,\n  \"budgetMax\": 40000,\n  \"minProviderLevel\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/enquiries",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "enquiries"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Separate Quotation for Rejection Flow [201]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+									"var jsonData = pm.response.json();",
+									"if (jsonData.quotation && jsonData.quotation.id) {",
+									"    pm.environment.set('rejectionQuotationId', jsonData.quotation.id);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{eligibleProviderToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"enquiryId\": \"{{rejectionEnquiryId}}\",\n  \"title\": \"Separate Quotation for Rejection Test\",\n  \"scopeOfWork\": \"Standard audit package.\",\n  \"items\": [\n    { \"title\": \"Audit Fee\", \"quantity\": 1, \"unitPrice\": 25000 }\n  ],\n  \"taxRate\": 18\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Customer Rejects Separate Quotation [200]",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+									"pm.test('Quotation status is REJECTED', function () {",
+									"    var jsonData = pm.response.json();",
+									"    pm.expect(jsonData.success).to.eql(true);",
+									"    pm.expect(jsonData.quotation.status).to.eql('REJECTED');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{customerToken}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Cost exceeds internal budget allocation\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/quotations/{{rejectionQuotationId}}/reject",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "quotations", "{{rejectionQuotationId}}", "reject"]
 						}
 					},
 					"response": []
