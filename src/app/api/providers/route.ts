@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
 import {
-  ProviderVerificationStatus,
+  Role,
+  VerificationStatus,
   ListingStatus,
   Prisma,
 } from "@prisma/client";
@@ -105,7 +106,7 @@ export async function GET(req: NextRequest) {
 
     // Build provider filters
     const where: Prisma.ProviderProfileWhereInput = {
-      verificationStatus: ProviderVerificationStatus.APPROVED,
+      verificationStatus: VerificationStatus.APPROVED,
       isPubliclyVisible: true,
       deletedAt: null,
     };
@@ -283,12 +284,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: Request) {
   try {
     // 1. Authenticate the user and verify PROVIDER role
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     // 2. Check whether the provider already has a profile
@@ -441,6 +440,8 @@ export async function POST(req: Request) {
     const providerProfile = await prisma.providerProfile.create({
       data: {
         userId: auth.user.id,
+        legalName: legalEntityName || businessName,
+        displayName: businessName,
         businessName,
         slug,
         description,

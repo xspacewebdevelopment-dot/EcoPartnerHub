@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
 
@@ -48,13 +48,11 @@ async function generateUniqueSlug(businessName: string): Promise<string> {
 export async function POST(req: Request) {
     try {
         // 1. Authenticate the user and verify PROVIDER role
-        const auth = await authenticateRequest(req, {
-            allowedRoles: ["PROVIDER"],
-        });
+        const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-        if (!auth.success) {
-            return auth.response;
-        }
+        if (auth.error) {
+      return auth.error;
+    }
 
         // 2. Check whether the provider already has a profile
         if (auth.user.providerProfile !== null) {
@@ -210,6 +208,8 @@ export async function POST(req: Request) {
         const providerProfile = await prisma.providerProfile.create({
             data: {
                 userId: auth.user.id,
+                legalName: legalEntityName || businessName,
+                displayName: businessName,
                 businessName,
                 slug,
                 description,
@@ -276,12 +276,10 @@ export async function POST(req: Request) {
 export async function GET(req: Request) {
   try {
     // Step 1: Authenticate the provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     // Step 2: Get the provider profile
@@ -325,12 +323,10 @@ export async function GET(req: Request) {
 export async function PUT(req: Request) {
   try {
     // 1. Authenticate the provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     // 2. Check whether the provider has a profile
@@ -591,12 +587,10 @@ export async function PUT(req: Request) {
 export async function DELETE(req: Request) {
   try {
     // 1. Authenticate provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     // 2. Find existing provider profile

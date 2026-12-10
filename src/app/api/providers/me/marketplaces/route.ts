@@ -1,18 +1,16 @@
 
 import { NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
 
 // GET: Fetch marketplaces associated with the authenticated provider
 export async function GET(req: Request) {
   try {
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     const providerProfile = auth.user.providerProfile;
@@ -58,12 +56,10 @@ export async function GET(req: Request) {
 // POST: Add a marketplace to the authenticated provider's profile
 export async function POST(req: Request) {
   try {
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     const providerProfile = auth.user.providerProfile;

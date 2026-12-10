@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { Role } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
 
@@ -11,12 +12,10 @@ type RouteContext = {
 export async function PATCH(req: Request, context: RouteContext) {
   try {
     // Authenticate provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     const providerProfile = auth.user.providerProfile;
@@ -154,12 +153,10 @@ export async function PATCH(req: Request, context: RouteContext) {
 export async function DELETE(req: Request, context: RouteContext) {
   try {
     // Authenticate provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     const providerProfile = auth.user.providerProfile;

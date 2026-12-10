@@ -1,30 +1,36 @@
-
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { ProviderVerificationStatus } from "@prisma/client";
+import { Role, VerificationStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
 
 export async function POST(req: Request) {
   try {
     // 1. Authenticate provider
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) {
-      return auth.response;
+    if (auth.error) {
+      return auth.error;
     }
 
     const profile = auth.user.providerProfile;
 
-    if (!profile || profile.deletedAt) {
+    if (!profile || profile.deletedAt !== null) {
       return NextResponse.json(
         { success: false, message: "Provider profile not found" },
         { status: 404 }
       );
     }
 
-    // 2. Parse optional request body
+    // 2. Parse optional submission notes
     let submissionNotes: string | null = null;
     const rawBody = await req.text();
 
@@ -40,18 +46,14 @@ export async function POST(req: Request) {
         );
       }
 
-      if (
-        typeof body !== "object" ||
-        body === null ||
-        Array.isArray(body)
-      ) {
+      if (!isObject(body)) {
         return NextResponse.json(
           { success: false, message: "Invalid request body" },
           { status: 400 }
         );
       }
 
-      const notes = (body as Record<string, unknown>).submissionNotes;
+      const notes = body.submissionNotes;
 
       if (notes !== undefined && typeof notes !== "string") {
         return NextResponse.json(
@@ -64,10 +66,10 @@ export async function POST(req: Request) {
         typeof notes === "string" ? notes.trim() || null : null;
     }
 
-    // 3. Validate required profile information
+    // 3. Validate required business information
     if (
-      !profile.businessName.trim() ||
-      !profile.description.trim() ||
+      !profile.businessName?.trim() ||
+      !profile.description?.trim() ||
       !profile.taxId?.trim() ||
       !profile.registrationNumber?.trim()
     ) {
@@ -81,7 +83,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Check attached services
+    // 4. Require at least one provider service
     const serviceCount = await prisma.providerService.count({
       where: { providerId: profile.id },
     });
@@ -96,62 +98,102 @@ export async function POST(req: Request) {
       );
     }
 
-    // 5. Validate current verification status
-    const allowedStatuses: ProviderVerificationStatus[] = [
-      ProviderVerificationStatus.DRAFT,
-      ProviderVerificationStatus.ACTION_REQUIRED,
-      ProviderVerificationStatus.REJECTED,
-    ];
+    // 5. Create or resubmit the verification application
+    const now = new Date();
 
-    if (!allowedStatuses.includes(profile.verificationStatus)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Your profile cannot be submitted in its current status.",
-          currentStatus: profile.verificationStatus,
-        },
-        { status: 409 }
-      );
-    }
-
-    // 6. Update profile and create audit log atomically
     const result = await prisma.$transaction(async (tx) => {
-      const updatedProfile = await tx.providerProfile.update({
+      const existingApplication =
+        await tx.verificationApplication.findUnique({
+          where: { providerId: profile.id },
+        });
+
+      if (
+        existingApplication?.status === VerificationStatus.PENDING ||
+        existingApplication?.status === VerificationStatus.APPROVED ||
+        (!existingApplication &&
+          profile.verificationStatus === VerificationStatus.APPROVED)
+      ) {
+        throw new Error("VERIFICATION_ALREADY_SUBMITTED");
+      }
+
+      const application = existingApplication
+        ? await tx.verificationApplication.update({
+            where: { id: existingApplication.id },
+            data: {
+              status: VerificationStatus.PENDING,
+              submittedAt: now,
+              reviewerId: null,
+              rejectionReason: null,
+              reviewedAt: null,
+              updatedAt: now,
+            },
+          })
+        : await tx.verificationApplication.create({
+            data: {
+              id: randomUUID(),
+              providerId: profile.id,
+              status: VerificationStatus.PENDING,
+              submittedAt: now,
+              createdAt: now,
+              updatedAt: now,
+            },
+          });
+
+      // Keep the provider profile status in sync with the application.
+      await tx.providerProfile.update({
         where: { id: profile.id },
         data: {
-          verificationStatus: ProviderVerificationStatus.PENDING_REVIEW,
+          verificationStatus: VerificationStatus.PENDING,
           isPubliclyVisible: false,
+          verifiedAt: null,
         },
       });
 
-      await tx.providerVerificationAuditLog.create({
+      // Record the submission in the shared verification history.
+      await tx.verificationHistory.create({
         data: {
+          id: randomUUID(),
+          applicationId: application.id,
           providerId: profile.id,
-          previousStatus: profile.verificationStatus,
-          newStatus: ProviderVerificationStatus.PENDING_REVIEW,
-          action: "SUBMITTED_FOR_VERIFICATION",
-          changedById: auth.user.id,
-          reason: submissionNotes,
+          actorId: auth.user.id,
+          previousStatus: existingApplication?.status ?? null,
+          newStatus: VerificationStatus.PENDING,
+          reasonOrNote: submissionNotes,
+          createdAt: now,
         },
       });
 
-      return updatedProfile;
+      return application;
     });
 
-    // 7. Success response
     return NextResponse.json(
       {
         success: true,
         message: "Verification submitted successfully.",
         data: {
-          providerId: result.id,
-          status: result.verificationStatus,
-          submittedAt: result.updatedAt,
+          providerId: profile.id,
+          applicationId: result.id,
+          status: result.status,
+          submittedAt: result.submittedAt,
         },
       },
       { status: 200 }
     );
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "VERIFICATION_ALREADY_SUBMITTED"
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Your verification is already pending or has been approved.",
+        },
+        { status: 409 }
+      );
+    }
+
     console.error("Provider verification submission error:", error);
 
     return NextResponse.json(

@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
-  ProviderVerificationStatus,
+  VerificationStatus,
   ListingStatus,
 } from "@prisma/client";
 
@@ -30,7 +30,7 @@ export async function GET(
     const provider = await prisma.providerProfile.findFirst({
       where: {
         slug: slug.trim(),
-        verificationStatus: ProviderVerificationStatus.APPROVED,
+        verificationStatus: VerificationStatus.APPROVED,
         isPubliclyVisible: true,
         deletedAt: null,
       },

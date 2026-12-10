@@ -1,5 +1,6 @@
 
 import { NextResponse } from "next/server";
+import { Role } from "@prisma/client";
 import { Prisma, ListingStatus, PricingModel } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authenticateRequest } from "@/lib/auth-guard";
@@ -14,11 +15,9 @@ const validPricingModels = Object.values(PricingModel);
 // PATCH: Partially update a provider's own service listing
 export async function PATCH(req: Request, context: RouteContext) {
   try {
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) return auth.response;
+    if (auth.error) return auth.error;
 
     const providerProfile = auth.user.providerProfile;
 
@@ -206,11 +205,9 @@ export async function PATCH(req: Request, context: RouteContext) {
 // DELETE: Remove a provider's own service listing
 export async function DELETE(req: Request, context: RouteContext) {
   try {
-    const auth = await authenticateRequest(req, {
-      allowedRoles: ["PROVIDER"],
-    });
+    const auth = await authenticateRequest(req, [Role.PROVIDER]);
 
-    if (!auth.success) return auth.response;
+    if (auth.error) return auth.error;
 
     const providerProfile = auth.user.providerProfile;
 
