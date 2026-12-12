@@ -74,7 +74,16 @@ export async function POST(req: Request) {
       );
     }
 
-    const body: unknown = await req.json();
+    let body: unknown;
+
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, message: "Invalid JSON request body" },
+        { status: 400 }
+      );
+    }
 
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
