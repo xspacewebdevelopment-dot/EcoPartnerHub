@@ -54,7 +54,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Verify password
+    // 3. Handle legacy accounts without a password hash
+    if (!user.passwordHash) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Password not set. Please use Forgot Password to set your password.",
+          message: "Password reset required",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 4. Verify password
     const isPasswordValid = await comparePassword(password, user.passwordHash);
     if (!isPasswordValid) {
       return NextResponse.json(

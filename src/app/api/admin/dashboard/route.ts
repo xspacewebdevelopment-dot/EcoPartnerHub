@@ -22,8 +22,8 @@ export async function GET(req: NextRequest) {
         prisma.user.count(),
         prisma.user.count({ where: { role: Role.CUSTOMER } }),
         prisma.user.count({ where: { role: Role.PROVIDER } }),
-        prisma.providerProfile.count({
-          where: { verificationStatus: VerificationStatus.PENDING },
+        prisma.verificationApplication.count({
+          where: { status: VerificationStatus.PENDING },
         }),
       ]);
 

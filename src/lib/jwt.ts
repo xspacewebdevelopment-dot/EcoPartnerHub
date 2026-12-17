@@ -1,8 +1,6 @@
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
 
-const JWT_SECRET =
-  process.env.JWT_SECRET || "ecom_partner_hub_super_secret_jwt_key_2026_default";
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 export interface JWTPayload {
@@ -12,11 +10,21 @@ export interface JWTPayload {
   tokenVersion: number;
 }
 
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error("JWT_SECRET environment variable is not configured");
+  }
+
+  return secret;
+}
+
 /**
  * Signs a JWT token containing userId, email, role, and tokenVersion.
  */
 export function signToken(payload: JWTPayload): string {
-  return jwt.sign(payload, JWT_SECRET, {
+  return jwt.sign(payload, getJwtSecret(), {
     expiresIn: JWT_EXPIRES_IN,
   } as jwt.SignOptions);
 }
@@ -26,7 +34,7 @@ export function signToken(payload: JWTPayload): string {
  */
 export function verifyToken(token: string): JWTPayload | null {
   try {
-    const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+    const decoded = jwt.verify(token, getJwtSecret()) as JWTPayload;
     return decoded;
   } catch {
     return null;

@@ -1,0 +1,442 @@
+{
+  "info": {
+    "_postman_id": "a7f3c810-91b2-4e45-9d8f-2a4c71b0e101",
+    "name": "EcoPartnerHub - Provider Management, Services, Marketplaces & Discovery",
+    "description": "Week 1 API test collection covering Provider Profile, Services, Marketplaces, and Public Provider Discovery endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "providerToken", "value": "" },
+    { "key": "providerId", "value": "" },
+    { "key": "serviceId", "value": "" },
+    { "key": "providerServiceId", "value": "" },
+    { "key": "marketplaceId", "value": "" },
+    { "key": "providerMarketplaceId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Auth - Login Provider",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.token) { pm.collectionVariables.set('providerToken', res.token); }",
+              "if (res.data && res.data.token) { pm.collectionVariables.set('providerToken', res.data.token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"provider@ecopartnerhub.com\",\n  \"password\": \"Provider@2026\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "1. Provider Profile - Create Provider Profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Create provider profile returns 201 Created or 409 if already exists', function () {",
+              "  pm.expect([201, 409]).to.include(pm.response.code);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.data && res.data.id) { pm.collectionVariables.set('providerId', res.data.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"businessName\": \"EcoScale Growth Partners\",\n  \"legalEntityName\": \"EcoScale Growth Partners Pvt Ltd\",\n  \"description\": \"Full-stack marketplace onboarding, catalog optimization, and growth agency.\",\n  \"tagline\": \"Scale faster across Indian & global marketplaces\",\n  \"contactEmail\": \"contact@ecoscale.in\",\n  \"contactPhone\": \"+919876543210\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560001\",\n  \"country\": \"IN\",\n  \"taxId\": \"29ABCDE1234F1Z5\",\n  \"registrationNumber\": \"U74999KA2026PTC000001\"\n}"
+        },
+        "url": "{{baseUrl}}/api/providers"
+      }
+    },
+    {
+      "name": "2. Provider Profile - Get Provider Profile (Me)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get provider profile returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "pm.test('Profile data is returned', function () {",
+              "  pm.expect(res.success).to.eql(true);",
+              "  pm.expect(res.data).to.be.an('object');",
+              "});",
+              "if (res.data && res.data.id) { pm.collectionVariables.set('providerId', res.data.id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+        "url": "{{baseUrl}}/api/providers/me"
+      }
+    },
+    {
+      "name": "3. Provider Profile - Update Provider Profile & Business Info",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Update provider profile returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "pm.test('Updated business info reflected', function () {",
+              "  pm.expect(res.success).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tagline\": \"End-to-end marketplace growth & compliance\",\n  \"website\": \"https://ecoscale.in\"\n}"
+        },
+        "url": "{{baseUrl}}/api/providers/me"
+      }
+    },
+    {
+      "name": "4. Services - Get All Service Categories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get service categories returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/services/categories"
+      }
+    },
+    {
+      "name": "5. Services - Get All Services",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get services returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "  pm.collectionVariables.set('serviceId', res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/services"
+      }
+    },
+    {
+      "name": "6. Provider Services - Add Provider Service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Add provider service returns 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.data && res.data.id) {",
+              "  pm.collectionVariables.set('providerServiceId', res.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"customTitle\": \"Amazon & Flipkart Store Setup\",\n  \"pricingModel\": \"STARTING_AT\",\n  \"startingPrice\": 15000,\n  \"currency\": \"INR\",\n  \"experienceYears\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/providers/me/services"
+      }
+    },
+    {
+      "name": "7. Provider Services - Update Provider Service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Update provider service returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startingPrice\": 18000,\n  \"status\": \"ACTIVE\"\n}"
+        },
+        "url": "{{baseUrl}}/api/providers/me/services/{{providerServiceId}}"
+      }
+    },
+    {
+      "name": "8. Marketplaces - Get Supported Marketplaces",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Get marketplaces returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "  pm.collectionVariables.set('marketplaceId', res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/marketplaces"
+      }
+    },
+    {
+      "name": "9. Provider Marketplaces - Add Marketplace",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Add marketplace returns 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "const res = pm.response.json();",
+              "if (res.data && res.data.id) {",
+              "  pm.collectionVariables.set('providerMarketplaceId', res.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"marketplaceId\": \"{{marketplaceId}}\",\n  \"isListed\": true,\n  \"listingPriority\": 10\n}"
+        },
+        "url": "{{baseUrl}}/api/providers/me/marketplaces"
+      }
+    },
+    {
+      "name": "10. Provider Marketplaces - Update Supported Marketplace",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Update provider marketplace returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{providerToken}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"listingPriority\": 20\n}"
+        },
+        "url": "{{baseUrl}}/api/providers/me/marketplaces/{{providerMarketplaceId}}"
+      }
+    },
+    {
+      "name": "11. Discovery - Search & Filter Approved Providers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Search providers returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const res = pm.response.json();",
+              "pm.test('Pagination metadata is present', function () {",
+              "  pm.expect(res.pagination).to.be.an('object');",
+              "  pm.expect(res.data).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/providers?search=Eco&sortBy=rating&sortOrder=desc&page=1&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "providers"],
+          "query": [
+            { "key": "search", "value": "Eco" },
+            { "key": "sortBy", "value": "rating" },
+            { "key": "sortOrder", "value": "desc" },
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Discovery - Get Provider Details By ID (Unapproved returns 404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Approved returns 200, unapproved returns 404', function () {",
+              "  pm.expect([200, 404]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/providers/{{providerId}}"
+      }
+    },
+    {
+      "name": "13. Discovery - Invalid Provider ID Returns 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Invalid provider ID returns 404 Not Found', function () {",
+              "  pm.response.to.have.status(404);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/providers/00000000-0000-0000-0000-000000000000"
+      }
+    },
+    {
+      "name": "14. Provider Services - Remove Provider Service",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Remove provider service returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+        "url": "{{baseUrl}}/api/providers/me/services/{{providerServiceId}}"
+      }
+    },
+    {
+      "name": "15. Provider Marketplaces - Remove Marketplace Association",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Remove marketplace association returns 200 OK', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{providerToken}}" }],
+        "url": "{{baseUrl}}/api/providers/me/marketplaces/{{providerMarketplaceId}}"
+      }
+    }
+  ]
+}
