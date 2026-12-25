@@ -50,4 +50,3 @@ next-env.d.ts
 # postman local
 .postman/
 postman/globals/
-

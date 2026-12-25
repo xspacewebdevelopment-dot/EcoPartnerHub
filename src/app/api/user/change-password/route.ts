@@ -32,7 +32,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 1. Verify current password
+    // 1. Handle accounts without an existing password
+    if (!user.passwordHash) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "No existing password found. Please use Forgot Password to set one.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // 2. Verify current password
     const isCurrentValid = await comparePassword(
       currentPassword,
       user.passwordHash

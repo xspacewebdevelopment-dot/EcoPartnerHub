@@ -157,11 +157,9 @@ export async function sendPasswordResetEmail(
 
     console.log("================================================================================");
     console.log(`[EMAIL DISPATCH SUCCESS]`);
-    console.log(`To: ${toEmail}`);
     console.log(`Subject: ${subject}`);
-    console.log(`6-Digit Verification Code: [ ${resetCode} ]`);
+    console.log("Password reset email sent successfully.");
     if (isEthereal && previewUrl) {
-      console.log(`Mailbox URL (Ethereal View): ${previewUrl}`);
     }
     console.log("================================================================================");
 
@@ -172,7 +170,7 @@ export async function sendPasswordResetEmail(
       isEthereal,
     };
   } catch (error) {
-    console.error(`[EMAIL SERVICE ERROR] Failed to send email to ${toEmail}:`, error);
+    console.error("[EMAIL SERVICE ERROR] Email delivery failed.");
     return {
       success: false,
       error: error instanceof Error ? error.message : "Failed to deliver email",
@@ -260,10 +258,8 @@ export async function sendEmailVerificationEmail(
 
     console.log("================================================================================");
     console.log(`[EMAIL VERIFICATION CODE SENT]`);
-    console.log(`To: ${toEmail}`);
-    console.log(`Code: [ ${verificationCode} ]`);
+    console.log("Verification email sent successfully.");
     if (isEthereal && previewUrl) {
-      console.log(`Mailbox URL (Ethereal View): ${previewUrl}`);
     }
     console.log("================================================================================");
 
@@ -274,11 +270,10 @@ export async function sendEmailVerificationEmail(
       isEthereal,
     };
   } catch (error) {
-    console.error(`[EMAIL VERIFICATION ERROR] Failed to send code to ${toEmail}:`, error);
+    console.error("[EMAIL VERIFICATION ERROR] Verification email delivery failed.");
     return {
       success: false,
       error: error instanceof Error ? error.message : "Failed to deliver email verification code",
     };
   }
 }
-

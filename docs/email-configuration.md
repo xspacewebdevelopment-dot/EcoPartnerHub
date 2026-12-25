@@ -1,6 +1,6 @@
 # Email Service & SMTP Configuration Guide
 
-EcoPartnerHub uses a decoupled email service architecture ([src/lib/email.ts](file:///c:/Users/Akshay/EcoPartnerHub/src/lib/email.ts)). The authentication controllers (`/api/auth/forgot-password`, `/api/auth/verify-email`, etc.) only interact with high-level functions like `sendPasswordResetEmail()` and `sendEmailVerificationEmail()`. All transport logic, provider selection, and credentials are completely isolated from the authentication business logic.
+EcoPartnerHub uses a decoupled email service architecture ([src/lib/email.ts](../src/lib/email.ts)). The authentication controllers (`/api/auth/forgot-password`, `/api/auth/verify-email`, etc.) only interact with high-level functions like `sendPasswordResetEmail()` and `sendEmailVerificationEmail()`. All transport logic, provider selection, and credentials are completely isolated from the authentication business logic.
 
 ---
 
@@ -8,7 +8,7 @@ EcoPartnerHub uses a decoupled email service architecture ([src/lib/email.ts](fi
 
 During initial development, no real SMTP account is required.
 - If SMTP credentials are not set in `.env`, the system automatically provisions an **Ethereal Email** test mailbox account on the fly.
-- When an OTP or reset code is sent, the API response and server console output provide a `previewUrl`.
+- When an OTP or reset code is sent during development, the API response provides a `previewUrl` when available. Preview URLs are not printed in server logs.
 - Clicking the link opens the message in a web browser exactly as it would appear in a live inbox.
 
 ---
@@ -36,7 +36,7 @@ EMAIL_FROM="EcoPartnerHub Security <your-organization-or-service-account@gmail.c
 ```
 
 ### Step 3: Restart the Application
-Restart your Next.js development or production server (`npm run dev` or `npm start`). 
+Restart your Next.js development or production server (`npm run dev` or `npm start`).
 The email utility will detect `SMTP_SERVICE="gmail"` and route all outbound OTPs and password reset emails through Google's mail servers.
 
 ---
