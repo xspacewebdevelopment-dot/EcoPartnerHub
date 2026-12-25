@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     "prisma/**",
     "postman/**",
     "backend-verification-admin/**",
+    "frontend/**",
   ]),
 ]);
 
