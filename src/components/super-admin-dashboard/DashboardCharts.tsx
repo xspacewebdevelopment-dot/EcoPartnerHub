@@ -55,8 +55,8 @@ function PlatformGrowthChart() {
     top + chartHeight - (value / maxValue) * chartHeight;
 
   const series = [
-    { key: "users" as const, label: "Users", color: "#2563eb" },
-    { key: "providers" as const, label: "Providers", color: "#10b981" },
+    { key: "users" as const, label: "Users", color: "#059669" },
+    { key: "providers" as const, label: "Providers", color: "#2563eb" },
     { key: "orders" as const, label: "Orders", color: "#8b5cf6" },
   ];
 
@@ -216,7 +216,7 @@ function RevenueChart() {
                 width={slotWidth * 0.6}
                 height={barHeight}
                 rx="4"
-                fill="#2563eb"
+                fill="#059669"
               />
 
               <text
@@ -234,7 +234,7 @@ function RevenueChart() {
       </svg>
 
       <div className="flex items-center justify-center gap-2 mt-3">
-        <span className="w-2.5 h-2.5 rounded-sm bg-blue-600" />
+        <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600" />
 
         <span className="text-[10px] text-slate-500">
           Monthly Revenue (INR)
