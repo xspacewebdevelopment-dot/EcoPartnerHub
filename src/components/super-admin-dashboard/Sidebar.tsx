@@ -1,15 +1,25 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SIDEBAR_NAV_ITEMS } from "./data";
 import { DashboardIcon } from "./Icons";
-import { BrandBagIcon } from "../provider-dashboard/Icons";
+
+const NAV_ROUTES: Record<string, string> = {
+  Dashboard: "/super-admin/dashboard",
+  "User Management": "/super-admin/users",
+  "Provider Management": "/super-admin/providers",
+};
 
 export function Sidebar() {
+  const pathname = usePathname();
   return (
     <aside className="w-[245px] shrink-0 bg-white border-r border-slate-200 min-h-screen">
       <div className="sticky top-0 h-screen overflow-y-auto flex flex-col">
 
         {/* Brand Logo */}
         <div className="flex items-center gap-2.5 px-5 py-6">
-          <BrandBagIcon className="w-10 h-10 shrink-0" />
+          <div className="w-10 h-10 shrink-0 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xl font-bold">E</div>
 
           <div>
             <h1 className="text-[18px] font-extrabold tracking-tight text-slate-900">
@@ -27,21 +37,25 @@ export function Sidebar() {
           aria-label="Super Admin Navigation"
           className="flex-1 px-3 space-y-1"
         >
-          {SIDEBAR_NAV_ITEMS.map((item) => (
-            <div
-              key={item.label}
-              aria-current={item.active ? "page" : undefined}
-              className={`flex items-center justify-between gap-2 px-3 py-3 rounded-lg text-[12px] font-medium transition-colors ${
-                item.active
-                  ? "bg-[#1660f4] text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100"
-              }`}
-            >
+          {SIDEBAR_NAV_ITEMS.map((item) => {
+            const href = NAV_ROUTES[item.label];
+            const active = Boolean(href && (
+              pathname === href ||
+              pathname.startsWith(href + "/")
+            ));
+            const className = `flex items-center justify-between gap-2 px-3 py-3 rounded-lg text-[12px] font-medium transition-colors ${
+              active
+                ? "bg-emerald-600 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100"
+            }`;
+
+            const children = (
+              <>
               <div className="flex items-center gap-3 min-w-0">
                 <DashboardIcon
                   name={item.icon}
                   className={`w-[18px] h-[18px] shrink-0 ${
-                    item.active
+                    active
                       ? "text-white"
                       : "text-slate-500"
                   }`}
@@ -64,8 +78,24 @@ export function Sidebar() {
                   className="w-3.5 h-3.5 shrink-0"
                 />
               )}
-            </div>
-          ))}
+              </>
+            );
+
+            return href ? (
+              <Link
+                key={item.label}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={className}
+              >
+                {children}
+              </Link>
+            ) : (
+              <div key={item.label} className={className}>
+                {children}
+              </div>
+            );
+          })}
         </nav>
 
         {/* System Status */}

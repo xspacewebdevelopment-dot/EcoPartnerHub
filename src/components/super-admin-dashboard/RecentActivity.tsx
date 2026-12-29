@@ -28,7 +28,7 @@ export function RecentActivity() {
 
         <button
           type="button"
-          className="flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-700"
+          className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 hover:text-emerald-700"
         >
           View All
 
