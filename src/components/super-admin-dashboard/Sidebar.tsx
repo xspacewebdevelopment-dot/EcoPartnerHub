@@ -9,6 +9,8 @@ const NAV_ROUTES: Record<string, string> = {
   Dashboard: "/super-admin/dashboard",
   "User Management": "/super-admin/users",
   "Provider Management": "/super-admin/providers",
+  "Marketplace Management": "/super-admin/marketplaces",
+  "Service Management": "/super-admin/services",
 };
 
 export function Sidebar() {
